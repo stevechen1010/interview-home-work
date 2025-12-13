@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 defineProps({
   isOpen: Boolean,
@@ -8,11 +8,65 @@ defineProps({
 
 defineEmits(['close']);
 
+// localStorage 的 key 名稱
+const STORAGE_KEY_EXPANDED = 'menu_expanded_state';
+const STORAGE_KEY_SELECTED = 'menu_selected_item';
+
 // key 是層級 ID (例如 'level1'), value 是該層級當前展開的項目 key
 const expandedState = ref({});
 
 // 記錄被點擊選中的葉子節點（沒有 children 的項目）
 const selectedItem = ref(null);
+
+// 從 localStorage 讀取狀態
+const loadStateFromStorage = () => {
+  try {
+    const savedExpanded = localStorage.getItem(STORAGE_KEY_EXPANDED);
+    const savedSelected = localStorage.getItem(STORAGE_KEY_SELECTED);
+    
+    if (savedExpanded) {
+      expandedState.value = JSON.parse(savedExpanded);
+    }
+    
+    if (savedSelected) {
+      selectedItem.value = JSON.parse(savedSelected);
+    }
+  } catch (error) {
+    console.error('載入選單狀態失敗:', error);
+  }
+};
+
+// 儲存展開狀態到 localStorage
+const saveExpandedState = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY_EXPANDED, JSON.stringify(expandedState.value));
+  } catch (error) {
+    console.error('儲存展開狀態失敗:', error);
+  }
+};
+
+// 儲存選中項目到 localStorage
+const saveSelectedItem = () => {
+  try {
+    localStorage.setItem(STORAGE_KEY_SELECTED, JSON.stringify(selectedItem.value));
+  } catch (error) {
+    console.error('儲存選中項目失敗:', error);
+  }
+};
+
+// 組件掛載時載入狀態
+onMounted(() => {
+  loadStateFromStorage();
+});
+
+// 監聽狀態變化，自動儲存
+watch(expandedState, () => {
+  saveExpandedState();
+}, { deep: true });
+
+watch(selectedItem, () => {
+  saveSelectedItem();
+});
 
 const toggleExpand = (level, key) => {
   // 如果點擊的是已經展開的項目，則收合 (移除該層及更深層的狀態)
