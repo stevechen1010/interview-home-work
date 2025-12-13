@@ -1,5 +1,5 @@
 <script setup>
-import { defineEmits, defineProps, ref } from 'vue';
+import { ref } from 'vue';
 
 defineProps({
   isOpen: Boolean,
@@ -10,6 +10,9 @@ defineEmits(['close']);
 
 // key 是層級 ID (例如 'level1'), value 是該層級當前展開的項目 key
 const expandedState = ref({});
+
+// 記錄被點擊選中的葉子節點（沒有 children 的項目）
+const selectedItem = ref(null);
 
 const toggleExpand = (level, key) => {
   // 如果點擊的是已經展開的項目，則收合 (移除該層及更深層的狀態)
@@ -47,6 +50,16 @@ const toggleExpand = (level, key) => {
 const isExpanded = (level, key) => {
   return expandedState.value[level] === key;
 };
+
+// 處理葉子節點（無 children 的項目）點擊
+const selectItem = (key) => {
+  selectedItem.value = key;
+};
+
+// 檢查項目是否被選中
+const isItemSelected = (key) => {
+  return selectedItem.value === key;
+};
 </script>
 
 <template>
@@ -69,7 +82,11 @@ const isExpanded = (level, key) => {
           <!-- 第一層 (Level 1) -->
           <div 
             class="menu-item level-1"
-            @click="item.children ? toggleExpand('level1', item.key) : null"
+            :class="{ 
+              'active': isExpanded('level1', item.key),
+              'active-text': !item.children ? isItemSelected(item.key) : isExpanded('level1', item.key)
+            }"
+            @click="item.children ? toggleExpand('level1', item.key) : selectItem(item.key)"
           >
             {{ item.text }}
           </div>
@@ -83,7 +100,11 @@ const isExpanded = (level, key) => {
             >
               <div 
                 class="menu-item level-2"
-                @click.stop="child.children ? toggleExpand('level2', child.key) : null"
+                :class="{
+                  'active': isExpanded('level1', item.key),
+                  'active-text': !child.children ? isItemSelected(child.key) : isExpanded('level2', child.key)
+                }"
+                @click.stop="child.children ? toggleExpand('level2', child.key) : selectItem(child.key)"
               >
                 {{ child.text }}
               </div>
@@ -92,9 +113,13 @@ const isExpanded = (level, key) => {
               <div v-if="child.children && isExpanded('level2', child.key)" class="children-container level-3-container">
                  <div
                    v-for="grandchild in child.children"
+                   :class="{
+                    'active': isExpanded('level1', item.key),
+                    'active-text': isItemSelected(grandchild.key)
+                    }"
                    :key="grandchild.key"
                    class="menu-item level-3"
-                   @click.stop
+                   @click.stop="selectItem(grandchild.key)"
                  >
                    {{ grandchild.text }}
                  </div>
@@ -107,7 +132,7 @@ const isExpanded = (level, key) => {
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .overlay {
   position: fixed;
   top: 0;
@@ -119,11 +144,10 @@ const isExpanded = (level, key) => {
   pointer-events: none;
   transition: opacity 0.3s ease;
   z-index: 1001;
-}
-
-.overlay.is-open {
-  opacity: 1;
-  pointer-events: auto;
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .side-menu {
@@ -139,10 +163,9 @@ const isExpanded = (level, key) => {
   padding-top: 60px;
   box-shadow: -2px 0 5px rgba(0,0,0,0.2);
   overflow-y: auto;
-}
-
-.side-menu.is-open {
-  right: 0;
+  &.is-open {
+    right: 0;
+  }
 }
 
 .menu-content {
@@ -158,52 +181,29 @@ const isExpanded = (level, key) => {
   justify-content: space-between;
   align-items: center;
   transition: background-color 0.2s;
-}
-
-.menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-/* Level 1 */
-.menu-item.level-1 {
-  font-size: 1.5rem;
-  padding: 15px 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-}
-
-/* Level 2 */
-.level-2-container {
-  background-color: rgba(0, 0, 0, 0.2);
-}
-
-.menu-item.level-2 {
-  font-size: 1.2rem;
-  padding: 12px 20px 12px 40px; /* 縮排 */
-  border-bottom: 1px solid rgba(255,255,255,0.02);
-}
-
-/* Level 3 */
-.level-3-container {
-  background-color: rgba(0, 0, 0, 0.3);
-}
-
-.menu-item.level-3 {
-  font-size: 1rem;
-  padding: 10px 20px 10px 60px; /* 更深縮排 */
-  color: #ccc;
-}
-
-.menu-item.level-3:hover {
-  color: white;
-}
-
-.arrow {
-  font-size: 0.8rem;
-  transition: transform 0.3s;
-  margin-left: 10px;
-}
-
-.arrow.expanded {
-  transform: rotate(180deg);
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  &.active {
+    background-color: #808080;
+  }
+  &.active-text {
+    color: yellow !important;
+  }
+  &.level-1 {
+    font-size: 1.5rem;
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  &.level-2 {
+    font-size: 1.2rem;
+    padding: 12px 20px 12px 40px; /* 縮排 */
+    border-bottom: 1px solid rgba(255,255,255,0.02);
+  }
+  &.level-3 {
+    font-size: 1rem;
+    padding: 10px 20px 10px 60px; /* 更深縮排 */
+    color: #fff;
+  }
 }
 </style>
