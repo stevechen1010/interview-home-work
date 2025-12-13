@@ -1,5 +1,5 @@
 <script setup>
-defineEmits(['toggle-menu'])
+defineEmits(['toggle-menu', 'toggle-multi-menu'])
 </script>
 
 <template>

@@ -1,0 +1,85 @@
+[
+  {
+    "key": "root1",
+    "text": "根目錄1(假設100層)",
+    "children": [
+      {
+        "key": "2_1",
+        "text": "第 2 層",
+        "children": [
+          {
+            "key": "3_1",
+            "text": "第 3 層",
+            "children": [
+              {
+                "key": "4_1",
+                "text": "第 4 層",
+                "children": [
+                  {
+                    "key": "5_1",
+                    "text": "第 5 層",
+                    "children": [
+                      {
+                        "key": "6_1",
+                        "text": "第 6 層",
+                        "children": [
+                          {
+                            "key": "7_1",
+                            "text": "第 7 層",
+                            "children": [
+                              {
+                                "key": "8_1",
+                                "text": "第 8 層",
+                                "children": [
+                                  {
+                                    "key": "9_1",
+                                    "text": "第 9 層",
+                                    "children": [
+                                      {
+                                        "key": "10_1",
+                                        "text": "第 10 層 - 分支點",
+                                        "children": [
+                                          {
+                                            "key": "11_1",
+                                            "text": "100 層..."
+                                          },
+                                          {
+                                            "key": "11-2",
+                                            "text": "第 11 層"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "l2_branch",
+        "text": "第 2 層 - 分支選項"
+      }
+    ]
+  },
+  {
+    "key": "root2",
+    "text": "根目錄2",
+    "children": [
+      {
+        "key": "test_l2",
+        "text": "目錄你我他"
+      }
+    ]
+  }
+]
+

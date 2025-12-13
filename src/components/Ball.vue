@@ -47,6 +47,7 @@ const ballIndexes = ref([0, 6])
 
   .grid {
     padding: 0.5rem;
+    margin-top: 130px;
     overflow: hidden;
     position: relative;
     display: grid;
